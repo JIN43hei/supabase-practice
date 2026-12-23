@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
-import { GoogleGenAI, Type } from '@google/genai'
+import { ApiError, GoogleGenAI, Type } from '@google/genai'
 import { revalidatePath } from 'next/cache'
 
 // Gemini API クライアントを初期化（環境変数 GEMINI_API_KEY を自動で読み込みます）
@@ -89,8 +89,10 @@ ${content}
     return { success: true }
   } catch (err: unknown) {
     console.error('Dream analysis error:', err)
-    const message = err instanceof Error ? err.message : String(err)
-    return { error: `エラー詳細: ${message}` }
+    if (err instanceof ApiError && err.status === 429) {
+      return { error: 'AIが混み合っています。しばらく待ってから、もう一度お試しください。' }
+    }
+    return { error: 'AIの分析に失敗しました。時間をおいて、もう一度お試しください。' }
   }
 }
 

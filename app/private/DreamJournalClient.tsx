@@ -352,7 +352,11 @@ export default function DreamJournalClient({
 
                       <button
                         type="button"
-                        onClick={() => startTransition(() => deleteDream(dream.id))}
+                        onClick={() => {
+                          if (window.confirm('この夢の記録を削除しますか？削除すると元に戻せません。')) {
+                            startTransition(() => deleteDream(dream.id))
+                          }
+                        }}
                         className={`text-xs hover:text-rose-500 transition cursor-pointer ${currentStyle.subText}`}
                         title="この記録を削除"
                       >
